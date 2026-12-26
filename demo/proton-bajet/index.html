@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kalkulator Bajet Proton</title>
+<meta name="description" content="Masukkan gaji anda dan lihat kereta Proton yang sesuai dengan bajet, siap dengan kiraan ansuran bulanan.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#d4ff2e;--violet:#7f3aed;--ink:#0b0c11;--card:#15161e;--line:#262836;--muted:#9a9cab;--ok:#d4ff2e;--near:#ffb020;--no:#ff4d5e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+body{min-height:100vh;background:radial-gradient(700px 500px at 90% -5%,rgba(127,58,237,.35),transparent 70%),radial-gradient(600px 500px at -10% 40%,rgba(127,58,237,.15),transparent 70%),var(--ink);
+  color:#f3f3ee;font-family:Poppins,system-ui,sans-serif;line-height:1.5;padding-bottom:110px}
+button,input{font:inherit;color:inherit}
+.wrap{width:min(1100px,100% - 32px);margin:0 auto}
+
+/* header */
+header{padding:22px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:"Archivo Black";font-size:clamp(20px,4.6vw,28px);line-height:1;letter-spacing:-.01em;transform:skewX(-8deg)}
+.brand b{color:var(--lime);font-weight:400}
+.brand small{display:block;font-family:Poppins;font-weight:700;font-size:11px;letter-spacing:.28em;color:var(--muted);margin-top:6px;transform:skewX(8deg)}
+.sa{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);padding:6px 14px 6px 6px;border-radius:999px;max-width:55%}
+.sa .av{width:38px;height:38px;border-radius:50%;flex:none;background:var(--violet) center/cover;display:grid;place-items:center;font-family:"Archivo Black";font-size:14px;color:#fff}
+.sa span{font-size:13px;line-height:1.2;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa span em{display:block;font-style:normal;font-weight:500;font-size:11px;color:var(--muted)}
+
+/* SA card */
+.sacard{margin-top:16px;display:flex;align-items:center;gap:16px;padding:14px 18px 14px 14px;border-radius:8px;background:linear-gradient(110deg,var(--violet),#5a22b8);box-shadow:6px 6px 0 var(--lime)}
+.sacard img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--lime)}
+.sacard .ini{width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--ink);border:3px solid var(--lime);color:var(--lime);font:400 40px "Archivo Black",sans-serif}
+.sacard .t{min-width:0}
+.sacard small{display:block;font-size:11px;font-weight:800;letter-spacing:.24em;color:var(--lime)}
+.sacard b{display:block;font-family:"Archivo Black";font-weight:400;font-size:clamp(24px,6vw,34px);line-height:1.05;transform:skewX(-8deg);text-transform:uppercase}
+.sacard span{display:block;font-size:13px;color:#e6dcff}
+.sacard a{margin-left:auto;flex:none;font-weight:800;font-size:15px;color:var(--ink);background:var(--lime);padding:8px 14px;text-decoration:none;transform:skewX(-8deg);white-space:nowrap}
+@media (max-width:560px){.sacard{flex-wrap:wrap}.sacard img{width:70px;height:70px}.sacard a{margin-left:86px}}
+/* watermark */
+.wm{position:fixed;inset:-50%;z-index:30;pointer-events:none;transform:rotate(-24deg);display:flex;flex-wrap:wrap;align-content:flex-start;gap:70px 90px;
+  font-family:"Archivo Black";font-size:42px;letter-spacing:.12em;color:rgba(255,255,255,.07);line-height:1;user-select:none}
+.wm span:nth-child(odd){color:rgba(212,255,46,.07)}
+
+/* salary input */
+.hero{margin-top:18px;padding:22px;border-radius:8px;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:0;top:0;width:70px;height:6px;background:var(--lime);clip-path:polygon(0 0,100% 0,85% 100%,0 100%)}
+.lbl{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.salary{display:flex;align-items:baseline;gap:10px;margin:6px 0 14px;border-bottom:3px solid var(--lime);padding-bottom:6px}
+.salary span{font-family:"Archivo Black";font-size:clamp(30px,8vw,54px);color:var(--lime);transform:skewX(-8deg)}
+.salary input{flex:1;min-width:0;background:none;border:0;outline:0;font-family:"Archivo Black";font-size:clamp(44px,13vw,92px);line-height:1;letter-spacing:-.02em;transform:skewX(-8deg)}
+.salary input::placeholder{color:#3a3d4b}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#101118;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;transform:skewX(-10deg);transition:.15s}
+.chip:hover{border-color:var(--lime);color:var(--lime)}
+.chip.on{background:var(--lime);border-color:var(--lime);color:var(--ink);box-shadow:4px 4px 0 var(--violet)}
+
+/* settings */
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.opt .lbl{font-size:11px;letter-spacing:.14em}
+.seg{display:flex;gap:4px;margin-top:8px}
+.seg button{flex:1;padding:8px 0;border:0;border-radius:4px;background:#101118;font-weight:700;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--violet);color:#fff}
+.rate{display:flex;align-items:center;gap:6px;margin-top:8px}
+.rate input{width:100%;min-width:0;padding:7px 10px;border-radius:4px;border:1px solid var(--line);background:#101118;font-weight:700;font-size:15px}
+.rate span{font-weight:700;color:var(--muted)}
+
+/* result banner */
+.budget{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:18px 22px;border-radius:8px;
+  background:var(--lime);color:var(--ink);box-shadow:8px 8px 0 var(--violet)}
+.budget .lbl{color:#3b4210}
+.budget .big{font-family:"Archivo Black";font-size:clamp(34px,8vw,58px);line-height:1;letter-spacing:-.02em;transform:skewX(-8deg)}
+.budget .big small{font-size:.4em}
+.budget .count{font-family:"Archivo Black";font-size:clamp(16px,3.6vw,22px);text-align:right;line-height:1.15}
+.budget .count b{display:block;font-size:2.2em;line-height:.9}
+.budget p.rule{flex-basis:100%;font-size:13px;font-weight:600;color:#3b4210}
+.empty .budget{background:#1c1d26;color:var(--muted);box-shadow:8px 8px 0 #000}
+.empty .budget .lbl,.empty .budget p.rule{color:var(--muted)}
+
+/* car cards */
+h2{font-family:"Archivo Black";font-size:clamp(20px,4.4vw,26px);margin:30px 0 12px;transform:skewX(-8deg);text-transform:uppercase}
+h2 em{font-style:normal;color:var(--lime)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.car{position:relative;background:var(--card);border:2px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,border-color .25s,opacity .25s}
+.car.ok{border-color:var(--lime)}
+.car.no{opacity:.62}
+.car .img{aspect-ratio:800/440;background:radial-gradient(90% 80% at 50% 70%,#2a2c3a,#101118);display:grid;place-items:center;padding:6px 10px 0}
+.car .img img{width:100%;height:100%;object-fit:contain}
+.tag{position:absolute;top:10px;left:10px;font-weight:800;font-size:12px;letter-spacing:.06em;padding:4px 10px;transform:skewX(-10deg);text-transform:uppercase}
+.ok .tag{background:var(--lime);color:var(--ink);box-shadow:3px 3px 0 var(--violet)}
+.near .tag{background:var(--near);color:var(--ink)}
+.no .tag{background:var(--no);color:#fff}
+.car .body{padding:12px 16px 16px;display:flex;flex-direction:column;flex:1}
+.car h3{font-size:18px;line-height:1.2}
+.car .var{font-size:13px;color:var(--muted)}
+.car .mo{display:flex;align-items:baseline;gap:6px;margin-top:10px}
+.car .mo b{font-family:"Archivo Black";font-size:32px;line-height:1;letter-spacing:-.02em;transform:skewX(-8deg)}
+.ok .mo b{color:var(--lime)}
+.car .mo span{font-size:13px;color:var(--muted)}
+.car .price{font-size:13px;color:var(--muted);margin-top:2px}
+.car .need{font-size:13px;margin-top:6px;color:#ffd2d7}
+.vok{color:var(--lime);font-weight:600}
+.rebate{display:inline-block;margin:4px 0 2px;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:#fff;background:var(--violet);padding:2px 8px;transform:skewX(-8deg)}
+.new{position:absolute;top:10px;right:10px;z-index:2;font-weight:800;font-size:12px;padding:3px 9px;background:#ff3b4e;color:#fff;transform:skewX(-10deg)}
+.plist{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);border:1.5px solid var(--lime);padding:3px 10px;transform:skewX(-8deg)}
+.no .vok,.near .vok{color:var(--muted)}
+.vars{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px}
+.vars .v{flex:1 1 calc(50% - 6px);min-width:0;text-align:left;padding:7px 10px;border:2px solid var(--line);border-radius:4px;background:#101118;cursor:pointer;line-height:1.25;transition:.15s}
+.vars .v b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vars .v span{font-size:12px;font-weight:600;color:var(--muted)}
+.vars .v.ok span{color:var(--lime)}
+.vars .v.near span{color:var(--near)}
+.vars .v.no span{color:var(--no)}
+.vars .v:hover{border-color:#4a4d5e}
+.vars .v.on{border-color:#fff;background:#1f2030}
+.car details{margin-top:10px;font-size:13px;padding:0 16px}
+.car summary{cursor:pointer;font-weight:700;color:var(--lime);list-style:none}
+.car summary::-webkit-details-marker{display:none}
+.car summary::before{content:"＋ "}.car details[open] summary::before{content:"－ "}
+.calc{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-variant-numeric:tabular-nums}
+.calc dt{color:var(--muted)}.calc dd{text-align:right;font-weight:600}
+.calc .tot{color:#fff;font-weight:800;border-top:1px solid var(--line);padding-top:4px;margin-top:2px}
+.pick{margin-top:auto;padding-top:12px}
+.pick button{width:100%;padding:11px;border:2px solid var(--line);background:#101118;font-weight:800;font-size:14px;cursor:pointer;transform:skewX(-8deg);transition:.15s}
+.pick button:hover{border-color:var(--lime)}
+.car.sel .pick button{background:var(--violet);border-color:var(--violet);color:#fff}
+.note{margin-top:22px;font-size:12.5px;color:var(--muted);border-left:3px solid var(--violet);padding:4px 0 4px 12px}
+.made{margin-top:18px;font-size:12px;color:#5c5f6e;text-align:center;letter-spacing:.14em;text-transform:uppercase}
+.made b{color:var(--lime)}
+
+/* sticky whatsapp */
+.wa{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,100% - 32px);display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px 20px;border-radius:6px;background:#25d366;color:#05210f;font-weight:800;font-size:16px;text-decoration:none;box-shadow:6px 6px 0 var(--ink),6px 6px 0 2px var(--lime);z-index:20}
+.wa svg{width:24px;height:24px;flex:none}
+.wa small{display:block;font-weight:600;font-size:12px;opacity:.85}
+
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .car{flex-direction:row;flex-wrap:wrap}
+  .car .img{width:42%;aspect-ratio:auto;padding:30px 4px 4px}
+  .car .body{width:58%;padding:12px 12px 12px 4px}
+  .car .mo b{font-size:26px}
+  .car details,.car .pick,.vars{width:100%}
+  .vars{padding:0 12px 4px}
+  .car details{padding:0 12px;margin-top:0}
+  .car .pick{padding:10px 12px 12px}
+  .hero{padding:18px}
+  .brand small{letter-spacing:.14em;font-size:10px;white-space:nowrap}
+  .budget .count{text-align:left;display:flex;align-items:baseline;gap:8px}
+  .budget .count b{font-size:1.8em}
+}
+/* ZENKI demo bar (website copy only) */
+.zk-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#0b0c11;border-bottom:2px solid #7f3aed;font-family:Poppins,system-ui,sans-serif}
+.zk-back{display:inline-flex;align-items:center;gap:8px;background:#d4ff2e;color:#0b0c11;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;padding:8px 14px;transform:skewX(-8deg);box-shadow:3px 3px 0 #7f3aed}
+.zk-back span{transform:skewX(8deg);display:inline-block}
+.zk-tag{color:#9a9cab;font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-align:right}
+.zk-tag b{color:#d4ff2e}
+</style>
+</head>
+<body>
+<nav class="zk-bar"><a class="zk-back" href="../../#webapp"><span>&larr; Back to portfolio</span></a><div class="zk-tag">Demo by <b>Zack Tan</b></div></nav>
+<div class="wrap">
+  <header>
+    <div class="brand">Kalkulator <b>Bajet</b><small>PROTON · ANSURAN BULANAN</small></div>
+    <div class="sa" hidden><div class="av" id="saAv"></div><span id="saName"></span></div>
+  </header>
+
+  <section class="sacard" id="saCard"></section>
+
+  <section class="hero">
+    <p class="lbl">Gaji bersih sebulan</p>
+    <label class="salary"><span>RM</span><input id="salary" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Gaji bersih sebulan (RM)"></label>
+    <div class="quick" id="quick"></div>
+  </section>
+
+  <div class="opts">
+    <div class="opt"><p class="lbl">Deposit</p><div class="seg" id="optDep"></div></div>
+    <div class="opt"><p class="lbl">Tempoh</p><div class="seg" id="optYrs"></div></div>
+    <div class="opt"><p class="lbl">Faedah setahun</p><div class="rate"><input id="rate" inputmode="decimal" aria-label="Kadar faedah setahun"><span>%</span></div></div>
+    <div class="opt"><p class="lbl">Had ansuran</p><div class="seg" id="optRatio"></div></div>
+  </div>
+
+  <div id="out">
+    <div class="budget">
+      <div><p class="lbl">Bajet ansuran anda</p><p class="big" id="budget">RM0<small>/bulan</small></p></div>
+      <p class="count" id="count"></p>
+      <p class="rule" id="rule"></p>
+    </div>
+    <h2>Kereta untuk <em>bajet anda</em></h2>
+    <p class="plist" id="plist" style="margin:-4px 0 14px"></p>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <p class="note">Anggaran sahaja, guna kiraan kadar rata (flat rate) hire purchase berdasarkan harga OTR dengan insurans. Ansuran belum tolak rebat tunai. Harga, kadar faedah dan kelulusan sebenar bergantung kepada bank dan promosi semasa. Sila hubungi Sales Advisor untuk sebut harga rasmi.</p>
+  <p class="made">Dibina oleh <b>ZENKI©</b> · Beyond the Ordinary.</p>
+</div>
+
+<a class="wa" id="wa" rel="noopener">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
+  <span id="waText">WhatsApp Sales Advisor</span>
+</a>
+
+<script>
+/* ================= TUKAR DI SINI UNTUK SETIAP SA =================
+   SA: nama, nombor WhatsApp (mula 60, tanpa sengkang), gambar (letak fail dalam folder ini, atau "" )
+   CARS: salin dari pricelist terkini setiap bulan. */
+const SA = { name: "Yusha", place: "Proton JL Motors Krokop · Miri", wa: "", photo: "" };
+const WATERMARK = "CONTOH";   /* kosongkan "" untuk buang watermark bila client dah bayar */
+const DEFAULTS = { deposit: 10, years: 9, rate: null, ratio: 30 };   /* rate null = ikut pricelist */
+const PRICELIST = "Pricelist Disember 2026 · JL Motors Krokop";
+/* Satu model = satu kad.  v: [nama varian, harga OTR dengan insurans, ansuran 9 tahun 10% deposit dari pricelist]
+   Kadar faedah setiap varian dikira balik dari angka ansuran pricelist, jadi app = pricelist. */
+const CARS = [
+  { model: "Proton Saga", img: "saga.webp", rebate: "Rebat RM500–RM1,000 · Premium RM1,500",
+    v: [["1.5 Standard 4AT", 42003.10, 451], ["1.5 Executive 4AT", 48121.49, 517], ["1.5 Premium CVT", 53220.15, 563]] },
+  { model: "Proton S70", img: "s70-mc2.webp", rebate: "Rebat sehingga RM3,000",
+    v: [["1.5 Lite", 63148.72, 637], ["1.5 Prime", 66204.63, 668]] },
+  { model: "Proton S70 Turbo", img: "s70-turbo.webp", rebate: "Rebat sehingga RM7,000",
+    v: [["1.5 Premium", 83622.10, 865], ["1.5 Flagship", 93819.07, 971], ["1.5 Flagship X", 98918.07, 1023]] },
+  { model: "Proton S70 RS", img: "s70-rs.webp", isNew: true, rebate: "Rebat sehingga RM5,000",
+    v: [["RS Premium", 84607.91, 863], ["RS Sportline", 88685.37, 905]] },
+  { model: "Proton X50", img: "x50.webp", rebate: "Rebat RM7,000 · Flagship RM9,000",
+    v: [["1.5TD Executive", 93819.42, 950], ["1.5TD Premium", 106056.19, 1074], ["1.5TD Flagship", 117773.24, 1193]] },
+  { model: "Proton X70", img: "x70.webp", rebate: "Rebat RM7,000 · Premium RM9,000",
+    v: [["1.5TD Executive", 111155.84, 1126], ["1.5TDi Premium", 124411.36, 1260]] },
+  { model: "Proton X90", img: "x90.webp", rebate: "Rebat sehingga RM7,000",
+    v: [["1.5 TD Lite", 111154.85, 1135], ["1.5 TD Prime", 121352.17, 1239], ["1.5 TD Prime X", 127470.56, 1301]] },
+];
+/* kadar faedah tersirat: ansuran × 108 bulan = pinjaman 90% × (1 + kadar × 9) */
+const impliedRate = (price, m9) => ((m9 * 108) / (price * 0.9) - 1) / 9 * 100;
+const QUICK = [1500, 2500, 3500, 5000, 8000];
+/* ================================================================ */
+
+const $ = id => document.getElementById(id);
+const rm = n => "RM" + Math.round(n).toLocaleString("en-US");
+const state = { salary: 0, ...DEFAULTS, picked: null, varSel: {} };
+const setSalary = n => { state.salary = n; state.varSel = {}; };  /* gaji baru: biar app pilih varian terbaik semula */
+
+/* hire purchase, kadar rata */
+function instalment(price, s, rate) {
+  const deposit = price * s.deposit / 100;
+  const loan = price - deposit;
+  const interest = loan * (rate / 100) * s.years;
+  const months = s.years * 12;
+  return { deposit, loan, interest, months, rate, total: loan + interest, monthly: (loan + interest) / months };
+}
+
+function seg(el, values, key, fmt) {
+  el.innerHTML = values.map(v => `<button type="button" data-v="${v}">${fmt(v)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (!b) return; state[key] = +b.dataset.v; render(); };
+}
+seg($("optDep"), [0, 10, 20], "deposit", v => v + "%");
+seg($("optYrs"), [5, 7, 9], "years", v => v + " thn");
+seg($("optRatio"), [20, 25, 30, 35], "ratio", v => v + "%");
+$("quick").innerHTML = QUICK.map(v => `<button type="button" class="chip" data-v="${v}">${rm(v)}</button>`).join("");
+$("quick").onclick = e => { const b = e.target.closest("button"); if (!b) return; setSalary(+b.dataset.v); $("salary").value = state.salary.toLocaleString("en-US"); render(); };
+$("salary").oninput = e => {
+  const n = +e.target.value.replace(/[^\d]/g, "").slice(0, 7);
+  setSalary(n); e.target.value = n ? n.toLocaleString("en-US") : ""; render();
+};
+$("rate").placeholder = "Ikut pricelist";
+$("rate").oninput = e => { const t = e.target.value.trim(), r = parseFloat(t.replace(",", "."));
+  if (t === "") state.rate = null; else if (r >= 0 && r < 20) state.rate = r; else return; render(); };
+
+$("plist").textContent = PRICELIST;
+const fmtPhone = n => { const l = "0" + n.slice(2); return l.length === 11 ? `${l.slice(0,3)}-${l.slice(3,7)} ${l.slice(7)}` : `${l.slice(0,3)}-${l.slice(3,6)} ${l.slice(6)}`; };
+$("saCard").innerHTML = `${SA.photo ? `<img src="${SA.photo}" alt="${SA.name}">` : `<i class="ini" aria-hidden="true">${SA.name[0]}</i>`}
+  <div class="t"><small>SALES ADVISOR</small><b>${SA.name}</b><span>${SA.place}</span></div>
+  ${SA.wa ? `<a href="tel:+${SA.wa}">${fmtPhone(SA.wa)}</a>` : ""}`;
+if (WATERMARK) { const w = document.createElement("div"); w.className = "wm"; w.setAttribute("aria-hidden", "true");
+  w.innerHTML = Array.from({ length: 160 }, () => `<span>${WATERMARK}</span>`).join(""); document.body.appendChild(w); }
+/* SA chip */
+$("saName").innerHTML = `${SA.name}<em>${SA.place}</em>`;
+if (SA.photo) $("saAv").style.backgroundImage = `url("${SA.photo}")`; else $("saAv").textContent = SA.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+
+function render() {
+  for (const [id, key] of [["optDep", "deposit"], ["optYrs", "years"], ["optRatio", "ratio"]])
+    $(id).querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.v === state[key]));
+  $("quick").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.v === state.salary));
+
+  const budget = state.salary * state.ratio / 100;
+  document.body.classList.toggle("empty", !state.salary);
+  $("budget").innerHTML = `${rm(budget)}<small>/bulan</small>`;
+  $("rule").textContent = state.salary
+    ? `${state.ratio}% daripada gaji ${rm(state.salary)} · ${state.deposit ? "deposit " + state.deposit + "%" : "full loan"} · ${state.years} tahun · faedah ${state.rate == null ? "ikut pricelist" : state.rate + "% setahun"}`
+    : "Masukkan gaji untuk mula";
+
+  const statusOf = m => !state.salary ? "no" : m <= budget ? "ok" : m <= budget * 1.15 ? "near" : "no";
+  const rank = { ok: 0, near: 1, no: 2 };
+  const list = CARS.map((c, i) => {
+    const vars = c.v.map(([name, price, m9], j) => { const h = instalment(price, state, state.rate ?? impliedRate(price, m9)); return { j, name, price, h, status: statusOf(h.monthly) }; });
+    const okVars = vars.filter(v => v.status === "ok");
+    /* varian dipaparkan: pilihan penonton, atau varian paling tinggi yang masih dalam bajet, atau yang paling murah */
+    const autoJ = okVars.length ? okVars[okVars.length - 1].j : 0;
+    const sel = vars[state.varSel[i] ?? autoJ];
+    return { ...c, i, vars, sel, okN: okVars.length, best: statusOf(vars[0].h.monthly) };
+  }).sort((a, b) => rank[a.best] - rank[b.best] || a.vars[0].h.monthly - b.vars[0].h.monthly);
+
+  const okModels = list.filter(c => c.okN).length, okVariants = list.reduce((s, c) => s + c.okN, 0);
+  $("count").innerHTML = state.salary ? `<b>${okModels}</b>model · ${okVariants} varian sesuai` : "";
+
+  const label = { ok: "✓ Sesuai bajet", near: "Hampir", no: "Lebih bajet" };
+  $("grid").innerHTML = list.map(c => { const s = c.sel, h = s.h; return `
+    <article class="car ${s.status}${state.picked === c.i ? " sel" : ""}">
+      ${state.salary ? `<span class="tag">${label[s.status]}</span>` : ""}
+      ${c.isNew ? `<span class="new">NEW</span>` : ""}
+      <div class="img"><img src="cars/${c.img}" alt="${c.model}" loading="lazy"></div>
+      <div class="body">
+        <h3>${c.model}</h3>${c.rebate ? `<p class="rebate">${c.rebate}</p>` : ""}<p class="var">${s.name}${state.salary ? ` · <span class="vok">${c.okN}/${c.vars.length} varian sesuai</span>` : ""}</p>
+        <p class="mo"><b>${rm(h.monthly)}</b><span>/bulan</span></p>
+        <p class="price">OTR + insurans ${rm(s.price)}</p>
+        ${state.salary && s.status !== "ok" ? `<p class="need">Gaji disyorkan: ${rm(Math.ceil(h.monthly / (state.ratio / 100) / 50) * 50)}</p>` : ""}
+      </div>
+      <div class="vars">${c.vars.map(v => `<button type="button" class="v ${v.status}${v.j === s.j ? " on" : ""}" data-i="${c.i}" data-j="${v.j}"><b>${v.name}</b><span>${rm(v.h.monthly)}/bln</span></button>`).join("")}</div>
+      <details><summary>Lihat kiraan</summary>
+        <dl class="calc">
+          <dt>${s.name}</dt><dd>${rm(s.price)}</dd>
+          <dt>${state.deposit ? `Deposit ${state.deposit}%` : "Deposit (full loan)"}</dt><dd>− ${rm(h.deposit)}</dd>
+          <dt>Jumlah pinjaman</dt><dd>${rm(h.loan)}</dd>
+          <dt>Faedah ${h.rate.toFixed(2)}% × ${state.years} thn</dt><dd>+ ${rm(h.interest)}</dd>
+          <dt>Jumlah bayaran</dt><dd>${rm(h.total)}</dd>
+          <dt class="tot">÷ ${h.months} bulan</dt><dd class="tot">${rm(h.monthly)}</dd>
+        </dl>
+      </details>
+      <div class="pick"><button type="button" data-i="${c.i}">${state.picked === c.i ? "✓ Dipilih" : "Saya berminat"}</button></div>
+    </article>`; }).join("");
+
+  const pc = state.picked != null ? list.find(c => c.i === state.picked) : null;
+  const msg = `Hi ${SA.name}, gaji saya ${rm(state.salary)}.` + (pc ? ` Saya berminat dengan ${pc.model} ${pc.sel.name}.` : " Kereta Proton apa yang sesuai untuk saya?") + " Boleh bagi sebut harga?";
+  if (SA.wa) $("wa").href = `https://wa.me/${SA.wa}?text=${encodeURIComponent(msg)}`;
+  else { $("wa").href = "#"; $("wa").onclick = e => { e.preventDefault(); $("waText").innerHTML = "Demo sahaja<small>Dalam app sebenar, butang ini buka WhatsApp SA</small>"; }; }
+  $("waText").innerHTML = pc ? `WhatsApp tentang ${pc.model}<small>${pc.sel.name} · ${rm(pc.sel.h.monthly)}/bulan</small>` : "WhatsApp Sales Advisor";
+}
+/* link boleh bawa gaji: ...index.html?gaji=1500 */
+{ const g = +(new URLSearchParams(location.search).get("gaji") || 0); if (g > 0) { setSalary(Math.min(g, 9999999)); $("salary").value = state.salary.toLocaleString("en-US"); } }
+$("grid").onclick = e => {
+  const v = e.target.closest(".vars button");
+  if (v) { state.varSel[+v.dataset.i] = +v.dataset.j; render(); return; }
+  const b = e.target.closest(".pick button"); if (!b) return;
+  const i = +b.dataset.i; state.picked = state.picked === i ? null : i; render();
+};
+render();
+</script>
+</body>
+</html>
